@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="TOEFLvocab">
+  <meta name="theme-color" content="#0064FF">
+  <title>TOEFL Vocab</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <style>
+@import url('https://fonts.googleapis.com/css2?family=Pretendard:wght@400;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#fff;font-family:'Pretendard',system-ui,sans-serif;font-size:16px;overflow:hidden}
+.app{max-width:430px;margin:0 auto;height:100%;display:flex;flex-direction:column;overflow:hidden;padding-bottom:env(safe-area-inset-bottom)}
+
+.screen{display:none;flex-direction:column;flex:1;overflow-y:auto}.screen.on{display:flex}
+
+/* ── 홈 ── */
+.home-hero{background:#0064FF;padding:52px 24px 32px;color:#fff;flex-shrink:0}
+.hero-label{font-size:12px;font-weight:600;opacity:0.7;letter-spacing:0.06em;margin-bottom:8px}
+.hero-title{font-size:28px;font-weight:900;line-height:1.2;letter-spacing:-0.5px;margin-bottom:4px}
+.hero-sub{font-size:13px;opacity:0.75;margin-bottom:20px}
+.day-progress{background:rgba(255,255,255,0.2);border-radius:100px;height:6px;margin-bottom:8px}
+.day-fill{background:#fff;height:6px;border-radius:100px;transition:width 0.5s}
+.day-meta{display:flex;justify-content:space-between;font-size:12px;font-weight:600}
+.home-body{padding:20px 16px;display:flex;flex-direction:column;gap:12px;background:#F7F8FA;flex:1}
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.stat-card{background:#fff;border-radius:16px;padding:14px 12px;text-align:center}
+.stat-n{font-size:22px;font-weight:800;color:#191F28;letter-spacing:-0.5px}
+.stat-l{font-size:11px;color:#8B95A1;margin-top:2px;font-weight:600}
+.today-card{background:#fff;border-radius:20px;padding:20px;position:relative;overflow:hidden}
+.today-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+.today-title{font-size:16px;font-weight:800;color:#191F28}
+.today-badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:100px}
+.badge-blue{background:#E8F3FF;color:#0064FF}
+.badge-done{background:#E8F9F0;color:#007A43}
+.badge-lock{background:#F7F8FA;color:#8B95A1}
+.word-pills{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+.pill{background:#F7F8FA;border-radius:100px;padding:6px 12px;font-size:12px;font-weight:600;color:#3D4350}
+.pill.done{background:#E8F3FF;color:#0064FF}
+.start-btn{width:100%;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:800;cursor:pointer;font-family:inherit;letter-spacing:-0.3px}
+.start-btn.active{background:#0064FF;color:#fff}
+.blocked-overlay{position:absolute;inset:0;background:rgba(247,248,250,0.93);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:20px}
+.block-icon{font-size:28px}.block-title{font-size:14px;font-weight:800;color:#191F28}
+.block-sub{font-size:12px;color:#8B95A1;font-weight:600;text-align:center;line-height:1.55;padding:0 12px}
+.block-cta{background:#0064FF;color:#fff;border:none;border-radius:12px;padding:9px 18px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit;margin-top:4px}
+.mode-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mode-card{background:#fff;border-radius:20px;padding:16px;cursor:pointer;transition:opacity 0.1s;position:relative}
+.mode-card:active{opacity:0.8}
+.mode-card.locked{opacity:0.5}
+.mode-icon-big{font-size:28px;margin-bottom:10px;line-height:1}
+.mode-card-title{font-size:13px;font-weight:800;color:#191F28;margin-bottom:3px}
+.mode-card-sub{font-size:11px;color:#8B95A1;font-weight:600;line-height:1.55}
+.lock-dot{position:absolute;top:12px;right:12px;width:20px;height:20px;background:#F7F8FA;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px}
+.hard-badge{position:absolute;top:10px;right:10px;background:#FFF0F0;color:#FF4747;font-size:11px;font-weight:800;padding:3px 8px;border-radius:100px;display:none}
+.pro-banner{background:#fff;border-radius:20px;padding:16px 18px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.banner-text-top{font-size:13px;font-weight:800;color:#191F28;margin-bottom:2px}
+.banner-text-sub{font-size:11px;color:#8B95A1;font-weight:600}
+.banner-btn{background:#0064FF;color:#fff;border:none;border-radius:12px;padding:8px 14px;font-size:13px;font-weight:800;cursor:pointer;font-family:inherit}
+
+/* ── 퀴즈 ── */
+.quiz-screen{background:#fff;overflow:hidden}
+.quiz-header{padding:56px 20px 0;display:flex;align-items:center;gap:10px;flex-shrink:0}
+.back-btn{background:none;border:none;font-size:22px;cursor:pointer;color:#191F28;padding:0;line-height:1;font-weight:700}
+.qprog-wrap{flex:1;height:4px;background:#F7F8FA;border-radius:2px;overflow:hidden}
+.qprog-fill{height:4px;background:#0064FF;border-radius:2px;transition:width 0.3s}
+.qnum{font-size:13px;font-weight:700;color:#8B95A1}
+.streak-tag{background:#FFF3E0;color:#FF8A00;font-size:12px;font-weight:800;padding:4px 10px;border-radius:100px}
+.mode-tag{font-size:11px;font-weight:700;padding:3px 8px;border-radius:100px}
+.tag-review{background:#E8F3FF;color:#0064FF}
+.tag-hard{background:#FFF0F0;color:#FF4747}
+
+.quiz-word-section{padding:20px 24px 16px;text-align:center;flex-shrink:0}
+.q-pos{display:inline-block;background:#F7F8FA;color:#8B95A1;font-size:11px;font-weight:700;padding:4px 12px;border-radius:100px;margin-bottom:12px}
+.q-word-row{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:8px}
+.q-word-big{font-size:38px;font-weight:900;color:#191F28;letter-spacing:-2px;line-height:1}
+.speak-btn{background:none;border:none;cursor:pointer;padding:2px;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform 0.12s}
+.speak-btn:active{transform:scale(0.88)}
+.q-phonetic{font-size:13px;color:#8B95A1;font-weight:500;margin-bottom:6px}
+.q-example{font-size:12px;color:#B0BAC4;font-style:italic;line-height:1.5}
+
+.quiz-body{display:flex;flex-direction:column;flex:1;overflow:hidden}
+.quiz-choices{padding:12px 16px 0;display:flex;flex-direction:column;gap:8px}
+.choice{background:#F7F8FA;border:2px solid transparent;border-radius:16px;padding:16px 18px;font-size:14px;font-weight:700;color:#191F28;cursor:pointer;text-align:left;font-family:inherit;transition:all 0.12s;line-height:1.4}
+.choice:active:not(:disabled){transform:scale(0.98)}
+.choice.selected{background:#EEF4FF;border-color:#0064FF;color:#0064FF}
+.choice.correct{background:#E8F9F0;border-color:#00C471;color:#007A43}
+.choice.wrong{background:#FFF0F0;border-color:#FF4747;color:#C01C1C}
+.choice.reveal{background:#E8F3FF;border-color:#0064FF;color:#003D99}
+
+.feedback-wrap{margin:10px 16px 0;border-radius:16px;overflow:hidden;min-height:64px}
+.feedback-wrap.visible{background:#F7F8FA}
+.feedback-center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:12px 20px;text-align:center}
+.fb-big-icon{font-size:34px;font-weight:900;line-height:1}
+.fb-big-icon.ok{color:#00C471}.fb-big-icon.ng{color:#FF4747}
+.fb-big-word{font-size:21px;font-weight:900;letter-spacing:-0.5px}
+.fb-big-word.ok{color:#00C471}.fb-big-word.ng{color:#FF4747}
+.fb-correct-ans{font-size:13px;color:#8B95A1;font-weight:600}
+
+.quiz-footer{padding:10px 16px 16px;margin-top:auto}
+.next-big{width:100%;background:#0064FF;color:#fff;border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:800;cursor:pointer;font-family:inherit;opacity:0;pointer-events:none;transition:opacity 0.2s}
+.next-big.on{opacity:1;pointer-events:all}
+
+/* ── 결과 ── */
+.result-screen{background:#F7F8FA;align-items:center;justify-content:center;gap:16px;padding:40px 20px;text-align:center}
+.result-badge{background:#0064FF;color:#fff;width:96px;height:96px;border-radius:28px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.result-score-num{font-size:36px;font-weight:900;letter-spacing:-1px;line-height:1}
+.result-score-denom{font-size:13px;font-weight:700;opacity:0.75}
+.result-title{font-size:22px;font-weight:900;color:#191F28;letter-spacing:-0.5px}
+.result-desc{font-size:13px;color:#8B95A1;font-weight:600}
+.wrong-recap{background:#fff;border-radius:20px;padding:16px 18px;width:100%;text-align:left}
+.recap-label{font-size:11px;font-weight:800;color:#8B95A1;letter-spacing:0.05em;margin-bottom:10px}
+.recap-row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #F7F8FA;font-size:13px;gap:8px}
+.recap-row:last-child{border-bottom:none}
+.recap-w{font-weight:700;color:#191F28;flex-shrink:0}
+.recap-d{color:#8B95A1;font-weight:600;font-size:12px}
+.recap-none{font-size:13px;color:#00C471;font-weight:700;text-align:center;padding:8px}
+.result-btns{display:flex;gap:8px;width:100%}
+.btn-white{flex:1;background:#fff;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:800;color:#191F28;cursor:pointer;font-family:inherit}
+.btn-blue{flex:1;background:#0064FF;border:none;border-radius:14px;padding:14px;font-size:14px;font-weight:800;color:#fff;cursor:pointer;font-family:inherit}
+
+/* ── 페이월 ── */
+.paywall-screen{background:#F7F8FA;padding:40px 20px;gap:16px;text-align:center}
+.pw-hero{background:#0064FF;border-radius:24px;padding:28px 20px;color:#fff}
+.pw-hero-title{font-size:22px;font-weight:900;letter-spacing:-0.5px;margin-bottom:6px}
+.pw-hero-sub{font-size:13px;opacity:0.8;font-weight:600}
+.pw-price-big{font-size:40px;font-weight:900;letter-spacing:-2px;margin:12px 0 2px}
+.pw-price-period{font-size:13px;opacity:0.7;font-weight:600}
+.pw-features-card{background:#fff;border-radius:20px;padding:16px 18px;text-align:left}
+.pw-feat{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #F7F8FA;font-size:13px;font-weight:700;color:#191F28}
+.pw-feat:last-child{border-bottom:none}
+.feat-dot{width:22px;height:22px;background:#E8F9F0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;color:#00C471;font-weight:900}
+.pw-cta{width:100%;background:#0064FF;color:#fff;border:none;border-radius:16px;padding:16px;font-size:16px;font-weight:900;cursor:pointer;font-family:inherit}
+.pw-skip{font-size:13px;color:#8B95A1;cursor:pointer;font-weight:600}
+  </style>
+</head>
+<body>
+<div class="app">
+
+  <!-- 홈 -->
+  <div class="screen on" id="S_home">
+    <div class="home-hero">
+      <div class="hero-label">TOEFL VOCAB</div>
+      <div class="hero-title">하루 10단어,<br>30일 완성</div>
+      <div class="hero-sub">토플 핵심 300단어 · 오늘도 시작해봐요</div>
+      <div class="day-progress"><div class="day-fill" id="heroFill" style="width:0%"></div></div>
+      <div class="day-meta"><span id="heroDay">Day 1</span><span id="heroPct">0 / 300단어</span></div>
+    </div>
+    <div class="home-body">
+      <div class="stats-row">
+        <div class="stat-card"><div class="stat-n" id="sStudied">0</div><div class="stat-l">학습 단어</div></div>
+        <div class="stat-card"><div class="stat-n" style="color:#0064FF" id="sStreak">0</div><div class="stat-l">연속 일수</div></div>
+        <div class="stat-card"><div class="stat-n" style="color:#FF4747" id="sDue">0</div><div class="stat-l">복습 대기</div></div>
+      </div>
+      <div class="today-card">
+        <div class="today-head">
+          <div class="today-title" id="todayTitle">Day 1 · 오늘의 단어</div>
+          <div class="today-badge badge-blue" id="todayBadge">0/10</div>
+        </div>
+        <div class="word-pills" id="todayPills"></div>
+        <button class="start-btn active" id="startBtn" onclick="handleStart()">학습 시작하기</button>
+        <div class="blocked-overlay" id="blockedOverlay" style="display:none">
+          <div class="block-icon">🔒</div>
+          <div class="block-title">내일 열려요</div>
+          <div class="block-sub">구독하면 Day 1~30을<br>자유롭게 학습할 수 있어요</div>
+          <button class="block-cta" onclick="goPaywall()">PRO 구독하기</button>
+        </div>
+      </div>
+      <div class="mode-row">
+        <div class="mode-card" id="mReview" onclick="tryLocked('review')">
+          <div class="lock-dot" id="lkReview">🔒</div>
+          <div style="margin-bottom:10px;line-height:1">
+            <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+              <ellipse cx="18" cy="33" rx="10" ry="2" fill="#C5D8F0" opacity="0.5"/>
+              <rect x="10" y="5" width="18" height="24" rx="3.5" fill="#C8DEFA"/>
+              <rect x="8" y="3" width="18" height="24" rx="3.5" fill="#5BA4E6"/>
+              <rect x="8" y="3" width="18" height="8" rx="3.5" fill="#7BBEF8"/>
+              <rect x="8" y="8" width="18" height="3" fill="#7BBEF8"/>
+              <rect x="12" y="13" width="1.2" height="12" rx="0.6" fill="white" opacity="0.2"/>
+              <rect x="14.5" y="14" width="9" height="2" rx="1" fill="white" opacity="0.9"/>
+              <rect x="14.5" y="18" width="9" height="2" rx="1" fill="white" opacity="0.9"/>
+              <rect x="14.5" y="22" width="6" height="2" rx="1" fill="white" opacity="0.6"/>
+              <rect x="15" y="1" width="4" height="5" rx="2" fill="#3A80C8"/>
+              <circle cx="17" cy="3.5" r="1.3" fill="#1A5FA0"/>
+            </svg>
+          </div>
+          <div class="mode-card-title">복습하기</div>
+          <div class="mode-card-sub">맞힌 단어도 시간이 지나면<br>복습할 타이밍이 와요</div>
+        </div>
+        <div class="mode-card" id="mHard" onclick="tryLocked('hard')">
+          <div class="lock-dot" id="lkHard">🔒</div>
+          <div class="hard-badge" id="hardBadge">0</div>
+          <div class="mode-icon-big">🎯</div>
+          <div class="mode-card-title">어려운 단어</div>
+          <div class="mode-card-sub">3번 이상 틀린 단어만<br>모아서 집중 훈련해요</div>
+        </div>
+      </div>
+      <div class="pro-banner" id="proBanner">
+        <div>
+          <div class="banner-text-top" id="bannerTitle">퀴즈 완료 후 활성화</div>
+          <div class="banner-text-sub">복습·어려운 단어 모드 잠금 해제</div>
+        </div>
+        <button class="banner-btn" id="bannerBtn" onclick="goPaywall()" disabled style="opacity:0.35">월 3,000원</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 퀴즈 -->
+  <div class="screen quiz-screen" id="S_quiz">
+    <div class="quiz-header">
+      <button class="back-btn" onclick="goHome()">←</button>
+      <div class="qprog-wrap"><div class="qprog-fill" id="qpFill" style="width:0%"></div></div>
+      <span class="qnum" id="qNum">1/10</span>
+      <span id="modeTag"></span>
+      <span class="streak-tag" id="qStreak">🔥 0</span>
+    </div>
+    <div class="quiz-word-section">
+      <div class="q-pos" id="qPos">명사</div>
+      <div class="q-word-row">
+        <div class="q-word-big" id="qWord">—</div>
+        <button class="speak-btn" id="speakBtn" onclick="speakWord()">
+          <svg id="speakerSVG" width="30" height="30" viewBox="0 0 40 40" fill="none">
+            <ellipse cx="20" cy="37" rx="11" ry="2.5" fill="#B0C8E8" opacity="0.4"/>
+            <rect x="4" y="14" width="11" height="12" rx="2.5" fill="#5BA4E6"/>
+            <rect x="4" y="14" width="11" height="5" rx="2.5" fill="#7BBEF8"/>
+            <rect x="5" y="15" width="2" height="10" rx="1" fill="white" opacity="0.2"/>
+            <path d="M15 11L28 5V35L15 29V11Z" fill="#4A90D9"/>
+            <path d="M15 11L28 5V14L15 18V11Z" fill="#6BAEE8"/>
+            <path d="M15 11L22 8V12L15 14V11Z" fill="white" opacity="0.15"/>
+            <path d="M31 14C33 16 33 24 31 26" stroke="#A8CBF0" stroke-width="2.2" stroke-linecap="round"/>
+            <path d="M33.5 11C37 14.5 37 25.5 33.5 29" stroke="#7BBEF8" stroke-width="2" stroke-linecap="round" opacity="0.7"/>
+            <path d="M28.5 16.5C29.8 18 29.8 22 28.5 23.5" stroke="#C5DEFA" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="q-phonetic" id="qPh"></div>
+      <div class="q-example" id="qEx"></div>
+    </div>
+    <div class="quiz-body">
+      <div class="quiz-choices" id="qChoices"></div>
+      <div class="feedback-wrap" id="feedbackWrap">
+        <div class="feedback-center">
+          <div class="fb-big-icon" id="fbIcon"></div>
+          <div class="fb-big-word" id="fbWord"></div>
+          <div class="fb-correct-ans" id="fbAns"></div>
+        </div>
+      </div>
+      <div style="flex:1"></div>
+      <div class="quiz-footer">
+        <button class="next-big" id="nextBtn" onclick="nextQ()">다음 →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 결과 -->
+  <div class="screen result-screen" id="S_result">
+    <div class="result-badge">
+      <div class="result-score-num" id="rNum">0</div>
+      <div class="result-score-denom" id="rDenom">/10 정답</div>
+    </div>
+    <div class="result-title" id="rTitle"></div>
+    <div class="result-desc" id="rDesc"></div>
+    <div class="wrong-recap" id="rWrong"></div>
+    <div class="result-btns" id="rBtns"></div>
+  </div>
+
+  <!-- 페이월 -->
+  <div class="screen paywall-screen" id="S_paywall">
+    <div class="pw-hero">
+      <div class="pw-hero-title">더 빠르게<br>토플 점수 올리기</div>
+      <div class="pw-hero-sub">제한 없이 원하는 Day를 자유롭게</div>
+      <div class="pw-price-big">₩3,000</div>
+      <div class="pw-price-period">월간 구독 · 언제든 해지 가능</div>
+    </div>
+    <div class="pw-features-card">
+      <div class="pw-feat"><span class="feat-dot">✓</span>Day 1~30 자유롭게 학습</div>
+      <div class="pw-feat"><span class="feat-dot">✓</span>오답 복습 (망각곡선 알고리즘)</div>
+      <div class="pw-feat"><span class="feat-dot">✓</span>3번 이상 틀린 단어 집중 훈련</div>
+      <div class="pw-feat"><span class="feat-dot">✓</span>단어 발음 듣기</div>
+    </div>
+    <button class="pw-cta" onclick="subscribe()">구독 시작하기</button>
+    <div class="pw-skip" onclick="goHome()">나중에 하기</div>
+  </div>
+
+</div>
+
+<script>
+const WORDS=[
+  {w:"aberration",pos:"명사",ph:"/æbəˈreɪʃən/",ex:"a statistical aberration",def:"이상 현상, 일탈"},
+  {w:"abate",pos:"동사",ph:"/əˈbeɪt/",ex:"the storm began to abate",def:"약해지다, 줄어들다"},
+  {w:"abdicate",pos:"동사",ph:"/ˈæbdɪkeɪt/",ex:"abdicate responsibility",def:"포기하다, 물러나다"},
+  {w:"abridge",pos:"동사",ph:"/əˈbrɪdʒ/",ex:"an abridged version",def:"요약하다, 단축하다"},
+  {w:"absolve",pos:"동사",ph:"/əbˈzɒlv/",ex:"absolve from guilt",def:"용서하다, 면죄하다"},
+  {w:"accolade",pos:"명사",ph:"/ˈækəleɪd/",ex:"receive an accolade",def:"칭찬, 영예"},
+  {w:"acrimony",pos:"명사",ph:"/ˈækrɪməni/",ex:"full of acrimony",def:"신랄함, 날카로움"},
+  {w:"acumen",pos:"명사",ph:"/ˈækjʊmən/",ex:"business acumen",def:"예리함, 통찰력"},
+  {w:"admonish",pos:"동사",ph:"/ədˈmɒnɪʃ/",ex:"admonish the students",def:"훈계하다, 경고하다"},
+  {w:"adroit",pos:"형용사",ph:"/əˈdrɔɪt/",ex:"an adroit negotiator",def:"능숙한, 솜씨 좋은"},
+  {w:"affable",pos:"형용사",ph:"/ˈæfəbəl/",ex:"an affable host",def:"상냥한, 친절한"},
+  {w:"alacrity",pos:"명사",ph:"/əˈlækrɪti/",ex:"with great alacrity",def:"민첩함, 쾌활함"},
+  {w:"alleviate",pos:"동사",ph:"/əˈliːvieɪt/",ex:"alleviate pain",def:"완화하다, 경감하다"},
+  {w:"aloof",pos:"형용사",ph:"/əˈluːf/",ex:"remain aloof",def:"냉담한, 거리를 두는"},
+  {w:"ambiguous",pos:"형용사",ph:"/æmˈbɪɡjuəs/",ex:"an ambiguous statement",def:"모호한, 불분명한"},
+  {w:"ameliorate",pos:"동사",ph:"/əˈmiːliəreɪt/",ex:"ameliorate conditions",def:"개선하다, 향상시키다"},
+  {w:"anomaly",pos:"명사",ph:"/əˈnɒməli/",ex:"an anomaly in the data",def:"변칙, 이례적인 것"},
+  {w:"apathy",pos:"명사",ph:"/ˈæpəθi/",ex:"political apathy",def:"무관심, 냉담"},
+  {w:"arcane",pos:"형용사",ph:"/ɑːˈkeɪn/",ex:"arcane knowledge",def:"신비로운, 난해한"},
+  {w:"ardent",pos:"형용사",ph:"/ˈɑːdənt/",ex:"an ardent supporter",def:"열렬한, 열정적인"},
+  {w:"arduous",pos:"형용사",ph:"/ˈɑːdjuəs/",ex:"an arduous task",def:"힘든, 고된"},
+  {w:"assiduous",pos:"형용사",ph:"/əˈsɪdjuəs/",ex:"an assiduous student",def:"부지런한, 근면한"},
+  {w:"astute",pos:"형용사",ph:"/əˈstjuːt/",ex:"an astute observer",def:"예리한, 총명한"},
+  {w:"audacious",pos:"형용사",ph:"/ɔːˈdeɪʃəs/",ex:"an audacious plan",def:"대담한, 무모한"},
+  {w:"augment",pos:"동사",ph:"/ɔːɡˈment/",ex:"augment the budget",def:"늘리다, 증가시키다"},
+  {w:"austere",pos:"형용사",ph:"/ɒˈstɪər/",ex:"an austere lifestyle",def:"간소한, 엄격한"},
+  {w:"avarice",pos:"명사",ph:"/ˈævərɪs/",ex:"motivated by avarice",def:"탐욕"},
+  {w:"benevolent",pos:"형용사",ph:"/bɪˈnevələnt/",ex:"a benevolent ruler",def:"자비로운, 친절한"},
+  {w:"blatant",pos:"형용사",ph:"/ˈbleɪtənt/",ex:"a blatant lie",def:"노골적인, 뻔뻔한"},
+  {w:"callous",pos:"형용사",ph:"/ˈkæləs/",ex:"a callous attitude",def:"냉담한, 무정한"},
+  {w:"capricious",pos:"형용사",ph:"/kəˈprɪʃəs/",ex:"capricious weather",def:"변덕스러운"},
+  {w:"catalyst",pos:"명사",ph:"/ˈkætəlɪst/",ex:"a catalyst for change",def:"촉매, 유발 요인"},
+  {w:"clandestine",pos:"형용사",ph:"/klænˈdestɪn/",ex:"a clandestine meeting",def:"비밀의, 은밀한"},
+  {w:"cogent",pos:"형용사",ph:"/ˈkəʊdʒənt/",ex:"a cogent argument",def:"설득력 있는, 타당한"},
+  {w:"copious",pos:"형용사",ph:"/ˈkəʊpiəs/",ex:"copious notes",def:"풍부한, 대량의"},
+  {w:"cryptic",pos:"형용사",ph:"/ˈkrɪptɪk/",ex:"a cryptic message",def:"수수께끼 같은"},
+  {w:"cynical",pos:"형용사",ph:"/ˈsɪnɪkəl/",ex:"a cynical view",def:"냉소적인"},
+  {w:"daunt",pos:"동사",ph:"/dɔːnt/",ex:"daunted by the task",def:"겁먹게 하다, 낙담시키다"},
+  {w:"debunk",pos:"동사",ph:"/diːˈbʌŋk/",ex:"debunk the myth",def:"폭로하다, 허구임을 밝히다"},
+  {w:"digress",pos:"동사",ph:"/daɪˈɡres/",ex:"digress from the topic",def:"주제에서 벗어나다"},
+  {w:"discern",pos:"동사",ph:"/dɪˈsɜːn/",ex:"discern the truth",def:"식별하다, 알아차리다"},
+  {w:"dogmatic",pos:"형용사",ph:"/dɒɡˈmætɪk/",ex:"a dogmatic belief",def:"독단적인, 교조적인"},
+  {w:"dubious",pos:"형용사",ph:"/ˈdjuːbiəs/",ex:"a dubious claim",def:"의심스러운, 수상한"},
+  {w:"eloquent",pos:"형용사",ph:"/ˈeləkwənt/",ex:"an eloquent speech",def:"유창한, 웅변적인"},
+  {w:"enigmatic",pos:"형용사",ph:"/ˌenɪɡˈmætɪk/",ex:"an enigmatic smile",def:"수수께끼 같은"},
+  {w:"ephemeral",pos:"형용사",ph:"/ɪˈfemərəl/",ex:"ephemeral fame",def:"덧없는, 단명하는"},
+  {w:"erudite",pos:"형용사",ph:"/ˈerʊdaɪt/",ex:"an erudite scholar",def:"박식한, 학식 있는"},
+  {w:"exacerbate",pos:"동사",ph:"/ɪɡˈzæsəbeɪt/",ex:"exacerbate the problem",def:"악화시키다"},
+  {w:"fastidious",pos:"형용사",ph:"/fæˈstɪdiəs/",ex:"fastidious about details",def:"까다로운, 세심한"},
+  {w:"fervent",pos:"형용사",ph:"/ˈfɜːvənt/",ex:"a fervent believer",def:"열렬한, 열정적인"},
+  {w:"formidable",pos:"형용사",ph:"/ˈfɔːmɪdəbəl/",ex:"a formidable opponent",def:"강력한, 만만치 않은"},
+  {w:"gregarious",pos:"형용사",ph:"/ɡrɪˈɡeəriəs/",ex:"a gregarious personality",def:"사교적인"},
+  {w:"haughty",pos:"형용사",ph:"/ˈhɔːti/",ex:"a haughty manner",def:"거만한, 오만한"},
+  {w:"immutable",pos:"형용사",ph:"/ɪˈmjuːtəbəl/",ex:"immutable laws",def:"불변의"},
+  {w:"impetuous",pos:"형용사",ph:"/ɪmˈpetʃuəs/",ex:"an impetuous decision",def:"충동적인, 성급한"},
+  {w:"incisive",pos:"형용사",ph:"/ɪnˈsaɪsɪv/",ex:"incisive analysis",def:"예리한, 통찰력 있는"},
+  {w:"indolent",pos:"형용사",ph:"/ˈɪndələnt/",ex:"an indolent student",def:"게으른, 나태한"},
+  {w:"judicious",pos:"형용사",ph:"/dʒuːˈdɪʃəs/",ex:"a judicious decision",def:"현명한, 사려 깊은"},
+  {w:"laconic",pos:"형용사",ph:"/ləˈkɒnɪk/",ex:"a laconic reply",def:"간결한, 말수가 적은"},
+  {w:"lucid",pos:"형용사",ph:"/ˈluːsɪd/",ex:"a lucid explanation",def:"명료한, 명쾌한"},
+  {w:"meticulous",pos:"형용사",ph:"/məˈtɪkjʊləs/",ex:"meticulous research",def:"세심한, 꼼꼼한"},
+  {w:"mitigate",pos:"동사",ph:"/ˈmɪtɪɡeɪt/",ex:"mitigate the damage",def:"완화하다, 줄이다"},
+  {w:"nefarious",pos:"형용사",ph:"/nɪˈfeəriəs/",ex:"nefarious activities",def:"극악한, 사악한"},
+  {w:"obstinate",pos:"형용사",ph:"/ˈɒbstɪnɪt/",ex:"obstinate resistance",def:"고집스러운, 완고한"},
+  {w:"paradigm",pos:"명사",ph:"/ˈpærədaɪm/",ex:"a new paradigm",def:"전형, 패러다임"},
+  {w:"pernicious",pos:"형용사",ph:"/pəˈnɪʃəs/",ex:"pernicious influence",def:"유해한, 치명적인"},
+  {w:"pragmatic",pos:"형용사",ph:"/præɡˈmætɪk/",ex:"a pragmatic solution",def:"실용적인, 실리적인"},
+  {w:"precarious",pos:"형용사",ph:"/prɪˈkeəriəs/",ex:"a precarious position",def:"불안정한, 위태로운"},
+  {w:"proliferate",pos:"동사",ph:"/prəˈlɪfəreɪt/",ex:"ideas proliferate",def:"급증하다, 빠르게 퍼지다"},
+  {w:"prudent",pos:"형용사",ph:"/ˈpruːdənt/",ex:"a prudent investor",def:"신중한, 현명한"},
+  {w:"refute",pos:"동사",ph:"/rɪˈfjuːt/",ex:"refute an argument",def:"반박하다, 논파하다"},
+  {w:"reticent",pos:"형용사",ph:"/ˈretɪsənt/",ex:"reticent about feelings",def:"과묵한, 말이 없는"},
+  {w:"rhetoric",pos:"명사",ph:"/ˈretərɪk/",ex:"political rhetoric",def:"수사법, 미사여구"},
+  {w:"sagacious",pos:"형용사",ph:"/səˈɡeɪʃəs/",ex:"a sagacious leader",def:"현명한, 슬기로운"},
+  {w:"sardonic",pos:"형용사",ph:"/sɑːˈdɒnɪk/",ex:"a sardonic smile",def:"냉소적인, 비꼬는"},
+  {w:"skeptical",pos:"형용사",ph:"/ˈskeptɪkəl/",ex:"skeptical of the claims",def:"회의적인"},
+  {w:"stoic",pos:"형용사",ph:"/ˈstəʊɪk/",ex:"a stoic acceptance",def:"금욕적인, 의연한"},
+  {w:"tenacious",pos:"형용사",ph:"/tɪˈneɪʃəs/",ex:"tenacious effort",def:"끈질긴, 집요한"},
+  {w:"turbulent",pos:"형용사",ph:"/ˈtɜːbjʊlənt/",ex:"a turbulent period",def:"격동적인, 혼란스러운"},
+  {w:"ubiquitous",pos:"형용사",ph:"/juːˈbɪkwɪtəs/",ex:"ubiquitous smartphones",def:"어디에나 있는"},
+  {w:"vigilant",pos:"형용사",ph:"/ˈvɪdʒɪlənt/",ex:"remain vigilant",def:"경계하는, 방심하지 않는"},
+  {w:"volatile",pos:"형용사",ph:"/ˈvɒlətaɪl/",ex:"volatile markets",def:"변동성 큰, 폭발하기 쉬운"},
+  {w:"zealous",pos:"형용사",ph:"/ˈzeləs/",ex:"a zealous advocate",def:"열성적인, 열렬한"},
+  {w:"zenith",pos:"명사",ph:"/ˈzenɪθ/",ex:"at the zenith of power",def:"절정, 정점"},
+];
+
+// localStorage로 데이터 영속 저장
+const DAY_SIZE=10;
+let isPro=true; // 웹앱 개인용 — 처음부터 PRO 해제
+let hasFinished=false,quizMode='today',selectedBtn=null;
+let srs={},studied=new Set(),dayStreak=0;
+let queue=[],score=0,streak=0,cur=null,answered=false,qNum=0;
+
+function saveState(){
+  try{localStorage.setItem('tv_srs',JSON.stringify(srs));localStorage.setItem('tv_studied',JSON.stringify([...studied]));localStorage.setItem('tv_streak',dayStreak);localStorage.setItem('tv_finished',hasFinished);}catch(e){}
+}
+function loadState(){
+  try{
+    const s=localStorage.getItem('tv_srs');if(s)srs=JSON.parse(s);
+    const st=localStorage.getItem('tv_studied');if(st)studied=new Set(JSON.parse(st));
+    const ds=localStorage.getItem('tv_streak');if(ds)dayStreak=parseInt(ds)||0;
+    const hf=localStorage.getItem('tv_finished');if(hf)hasFinished=hf==='true';
+  }catch(e){}
+}
+
+const SVG_IDLE=`<ellipse cx="20" cy="37" rx="11" ry="2.5" fill="#B0C8E8" opacity="0.4"/><rect x="4" y="14" width="11" height="12" rx="2.5" fill="#5BA4E6"/><rect x="4" y="14" width="11" height="5" rx="2.5" fill="#7BBEF8"/><rect x="5" y="15" width="2" height="10" rx="1" fill="white" opacity="0.2"/><path d="M15 11L28 5V35L15 29V11Z" fill="#4A90D9"/><path d="M15 11L28 5V14L15 18V11Z" fill="#6BAEE8"/><path d="M15 11L22 8V12L15 14V11Z" fill="white" opacity="0.15"/><path d="M31 14C33 16 33 24 31 26" stroke="#A8CBF0" stroke-width="2.2" stroke-linecap="round"/><path d="M33.5 11C37 14.5 37 25.5 33.5 29" stroke="#7BBEF8" stroke-width="2" stroke-linecap="round" opacity="0.7"/><path d="M28.5 16.5C29.8 18 29.8 22 28.5 23.5" stroke="#C5DEFA" stroke-width="1.8" stroke-linecap="round"/>`;
+const SVG_PLAYING=`<ellipse cx="20" cy="37" rx="11" ry="2.5" fill="#0040AA" opacity="0.3"/><rect x="4" y="14" width="11" height="12" rx="2.5" fill="#0064FF"/><rect x="4" y="14" width="11" height="5" rx="2.5" fill="#3D8EFF"/><path d="M15 11L28 5V35L15 29V11Z" fill="#0050CC"/><path d="M15 11L28 5V14L15 18V11Z" fill="#3D8EFF"/><path d="M31 14C33 16 33 24 31 26" stroke="#99C2FF" stroke-width="2.2" stroke-linecap="round"/><path d="M33.5 11C37 14.5 37 25.5 33.5 29" stroke="#66AAFF" stroke-width="2" stroke-linecap="round"/><rect x="16" y="16" width="4" height="8" rx="1.5" fill="white"/><rect x="22" y="16" width="4" height="8" rx="1.5" fill="white"/>`;
+
+function setSpeakerIcon(p){const s=document.getElementById('speakerSVG');if(s)s.innerHTML=p?SVG_PLAYING:SVG_IDLE;}
+function speakWord(){if(!cur)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(cur.w);u.lang='en-US';u.rate=0.85;setSpeakerIcon(true);u.onend=()=>setSpeakerIcon(false);u.onerror=()=>setSpeakerIcon(false);window.speechSynthesis.speak(u);}
+function resetSpeakBtn(){window.speechSynthesis.cancel();setSpeakerIcon(false);}
+
+function shuffle(a){let b=[...a];for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b;}
+function getHardWords(){return WORDS.filter(w=>srs[w.w]&&(srs[w.w].wrong||0)>=3);}
+function getReviewDue(){const now=Date.now();return WORDS.filter(w=>srs[w.w]&&srs[w.w].next<=now&&studied.has(w.w));}
+function currentDay(){return Math.min(Math.floor(studied.size/DAY_SIZE)+1,30);}
+function todayWords(){const d=currentDay();return WORDS.slice((d-1)*DAY_SIZE,d*DAY_SIZE);}
+function isTodayDone(){return todayWords().every(w=>studied.has(w.w));}
+
+function updateHome(){
+  const day=currentDay();
+  const pct=Math.round(studied.size/WORDS.length*100);
+  document.getElementById('heroFill').style.width=pct+'%';
+  document.getElementById('heroDay').textContent='Day '+day;
+  document.getElementById('heroPct').textContent=studied.size+' / 300단어';
+  document.getElementById('sStudied').textContent=studied.size;
+  document.getElementById('sStreak').textContent=dayStreak;
+  document.getElementById('sDue').textContent=getReviewDue().length;
+  document.getElementById('todayTitle').textContent='Day '+day+' · 오늘의 단어';
+  const tw=todayWords();
+  const doneCount=tw.filter(w=>studied.has(w.w)).length;
+  document.getElementById('todayPills').innerHTML=tw.map(w=>`<span class="pill${studied.has(w.w)?' done':''}">${w.w}</span>`).join('');
+  const done=isTodayDone();
+  const overlay=document.getElementById('blockedOverlay'),btn=document.getElementById('startBtn'),badge=document.getElementById('todayBadge');
+  if(!done){
+    overlay.style.display='none';btn.style.display='block';
+    btn.className='start-btn active';btn.textContent='학습 시작하기';
+    badge.className='today-badge badge-blue';badge.textContent=doneCount+'/10';
+  } else {
+    overlay.style.display='none';btn.style.display='block';
+    btn.className='start-btn active';btn.textContent='다음 Day 학습하기';
+    badge.className='today-badge badge-done';badge.textContent='완료 ✓';
+  }
+  // PRO 전용이므로 잠금 없음
+  ['Review','Hard'].forEach(id=>{
+    document.getElementById('m'+id).classList.remove('locked');
+    document.getElementById('lk'+id).style.display='none';
+  });
+  const hw=getHardWords();
+  const hb=document.getElementById('hardBadge');
+  if(hw.length>0){hb.style.display='block';hb.textContent=hw.length+'개';}
+  else hb.style.display='none';
+  document.getElementById('proBanner').style.display='none';
+}
+
+function show(id){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));document.getElementById('S_'+id).classList.add('on');if(id!=='quiz')resetSpeakBtn();}
+function goHome(){updateHome();show('S_home'.replace('S_',''));}
+
+// show 함수 수정 — id에 S_ prefix 없이도 동작
+function show(id){
+  const realId = id.startsWith('S_') ? id : 'S_'+id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(realId).classList.add('on');
+  if(id!=='quiz'&&id!=='S_quiz')resetSpeakBtn();
+}
+function goHome(){updateHome();show('home');}
+function goPaywall(){show('paywall');}
+function subscribe(){isPro=true;goHome();}
+
+function tryLocked(m){
+  if(m==='review'){const due=getReviewDue();if(!due.length){alert('지금 복습할 단어가 없어요!');return;}launch('review',due);}
+  else{const hard=getHardWords();if(!hard.length){alert('아직 어려운 단어가 없어요.\n같은 단어를 3번 틀리면 여기 모여요.');return;}launch('hard',hard);}
+}
+function handleStart(){launch('today',todayWords());}
+function launch(mode,pool){
+  quizMode=mode;queue=shuffle(pool).slice(0,10);score=0;streak=0;qNum=0;selectedBtn=null;
+  const tag=document.getElementById('modeTag');
+  if(mode==='review'){tag.textContent='복습';tag.className='mode-tag tag-review';}
+  else if(mode==='hard'){tag.textContent='고난도';tag.className='mode-tag tag-hard';}
+  else{tag.textContent='';tag.className='';}
+  show('quiz');loadQ();
+}
+function updateSRS(word,correct){
+  if(!srs[word])srs[word]={iv:1,ef:2.5,next:0,wrong:0};
+  const s=srs[word];
+  if(correct){s.iv=Math.round(s.iv*s.ef);s.ef=Math.max(1.3,s.ef+0.1);}
+  else{s.iv=1;s.ef=Math.max(1.3,s.ef-0.2);s.wrong=(s.wrong||0)+1;}
+  s.next=Date.now()+s.iv*60*1000;
+  saveState();
+}
+function loadQ(){
+  answered=false;selectedBtn=null;cur=queue[qNum];studied.add(cur.w);
+  resetSpeakBtn();
+  document.getElementById('qPos').textContent=cur.pos;
+  document.getElementById('qWord').textContent=cur.w;
+  document.getElementById('qPh').textContent=cur.ph;
+  document.getElementById('qEx').textContent='"'+cur.ex+'"';
+  ['fbIcon','fbWord'].forEach(id=>{const el=document.getElementById(id);el.textContent='';el.className=id==='fbIcon'?'fb-big-icon':'fb-big-word';});
+  document.getElementById('fbAns').textContent='';
+  document.getElementById('feedbackWrap').classList.remove('visible');
+  document.getElementById('qpFill').style.width=(qNum/queue.length*100)+'%';
+  document.getElementById('qNum').textContent=(qNum+1)+'/'+queue.length;
+  document.getElementById('qStreak').textContent='🔥 '+streak;
+  document.getElementById('nextBtn').classList.remove('on');
+  const others=shuffle(WORDS.filter(x=>x.w!==cur.w)).slice(0,3);
+  const ch=document.getElementById('qChoices');ch.innerHTML='';
+  shuffle([cur,...others]).forEach(o=>{
+    const b=document.createElement('button');b.className='choice';b.textContent=o.def;
+    b.addEventListener('click',()=>{
+      if(answered)return;
+      if(selectedBtn)selectedBtn.classList.remove('selected');
+      b.classList.add('selected');selectedBtn=b;
+      setTimeout(()=>answer(b,o.w===cur.w,cur),120);
+    });
+    ch.appendChild(b);
+  });
+}
+function answer(btn,correct,target){
+  if(answered)return;answered=true;updateSRS(target.w,correct);
+  btn.classList.remove('selected');
+  document.querySelectorAll('.choice').forEach(b=>{b.disabled=true;if(b.textContent===target.def)b.classList.add('reveal');});
+  document.getElementById('feedbackWrap').classList.add('visible');
+  if(correct){
+    btn.classList.remove('reveal');btn.classList.add('correct');
+    score++;streak++;dayStreak=Math.max(dayStreak,streak);
+    document.getElementById('fbIcon').textContent='✓';document.getElementById('fbIcon').className='fb-big-icon ok';
+    document.getElementById('fbWord').textContent='정답!';document.getElementById('fbWord').className='fb-big-word ok';
+    document.getElementById('fbAns').textContent='';
+  } else {
+    btn.classList.add('wrong');streak=0;
+    document.getElementById('fbIcon').textContent='✗';document.getElementById('fbIcon').className='fb-big-icon ng';
+    document.getElementById('fbWord').textContent='오답';document.getElementById('fbWord').className='fb-big-word ng';
+    document.getElementById('fbAns').textContent='정답: '+target.def;
+  }
+  document.getElementById('qStreak').textContent='🔥 '+streak;
+  document.getElementById('nextBtn').classList.add('on');
+}
+function nextQ(){qNum++;if(qNum>=queue.length){showResult();return;}loadQ();}
+function showResult(){
+  hasFinished=true;saveState();resetSpeakBtn();
+  const pct=Math.round(score/queue.length*100);
+  document.getElementById('rNum').textContent=score;
+  document.getElementById('rDenom').textContent='/'+queue.length+' 정답';
+  const msgs=pct>=80?['완벽해요!','토플 준비 착착']:pct>=50?['잘했어요!','조금만 더!']:['다시 도전!','틀린 단어를 체크해봐요'];
+  document.getElementById('rTitle').textContent=msgs[0];document.getElementById('rDesc').textContent=msgs[1];
+  const hw=getHardWords().slice(-5);
+  document.getElementById('rWrong').innerHTML=hw.length
+    ?'<div class="recap-label">3번 이상 틀린 단어</div>'+hw.map(w=>`<div class="recap-row"><span class="recap-w">${w.w}</span><span class="recap-d">${srs[w.w]?.wrong||0}번 틀림</span></div>`).join('')
+    :'<div class="recap-none">어려운 단어 없음 ✓</div>';
+  document.getElementById('rBtns').innerHTML=`<button class="btn-white" onclick="goHome()">홈으로</button><button class="btn-blue" onclick="handleStart()">다시 풀기</button>`;
+  show('result');
+}
+
+// 초기화
+loadState();
+updateHome();
+if('serviceWorker' in navigator){navigator.serviceWorker.register('/sw.js').catch(()=>{});}
+</script>
+</body>
+</html>
